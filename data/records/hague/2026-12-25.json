@@ -1,0 +1,28 @@
+{
+  "lake": "Hague",
+  "date": "2026-12-25T15:10:00-07:00",
+  "source": "ocr/2026-12-25-hague.json",
+  "station": "DWH",
+  "samplers": ["Ziemek", "Gina"],
+  "weather": "windy, overcast",
+  "air_temperature": 6.9,
+  "secchi_depth": [3.6, 3.4],
+  "data_notes": "Sheet note: \"Strong winds in few previous days\". 14m SPC written 50.3 with an overwritten digit; confirmed after checking.",
+  "measurements": [
+    {"depth": 0, "temperature": 6.4, "DO": 9.41, "SPC": 50.6, "TDS": 33.15, "PH": 5.97},
+    {"depth": 1, "temperature": 6.3, "DO": 10.5, "SPC": 50.6, "TDS": 33.15, "PH": 5.98},
+    {"depth": 2, "temperature": 6.3, "DO": 10.57, "SPC": 50.6, "TDS": 33.15, "PH": 5.98},
+    {"depth": 3, "temperature": 6.3, "DO": 10.65, "SPC": 50.6, "TDS": 33.15, "PH": 5.97},
+    {"depth": 4, "temperature": 6.3, "DO": 10.72, "SPC": 50.6, "TDS": 33.15, "PH": 5.98},
+    {"depth": 5, "temperature": 6.3, "DO": 10.77, "SPC": 50.6, "TDS": 33.15, "PH": 5.97},
+    {"depth": 6, "temperature": 6.3, "DO": 10.77, "SPC": 50.6, "TDS": 33.15, "PH": 5.98},
+    {"depth": 7, "temperature": 6.3, "DO": 10.8, "SPC": 50.6, "TDS": 33.15, "PH": 5.98},
+    {"depth": 8, "temperature": 6.3, "DO": 10.83, "SPC": 50.6, "TDS": 33.15, "PH": 5.98},
+    {"depth": 9, "temperature": 6.3, "DO": 10.87, "SPC": 50.6, "TDS": 33.15, "PH": 5.99},
+    {"depth": 10, "temperature": 6.3, "DO": 10.88, "SPC": 50.6, "TDS": 33.15, "PH": 5.99},
+    {"depth": 11, "temperature": 6.3, "DO": 10.9, "SPC": 50.6, "TDS": 33.15, "PH": 5.99},
+    {"depth": 12, "temperature": 6.3, "DO": 10.78, "SPC": 51, "TDS": 33.15, "PH": 5.99},
+    {"depth": 13, "temperature": 6.3, "DO": 10.82, "SPC": 50.8, "TDS": 33.15, "PH": 5.98},
+    {"depth": 14, "temperature": 6.3, "DO": 8.1, "SPC": 50.3, "TDS": 32.5, "PH": 5.99}
+  ]
+}

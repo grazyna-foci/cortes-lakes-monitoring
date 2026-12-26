@@ -1,0 +1,29 @@
+{
+  "lake": "Gunflint",
+  "date": "2026-12-25T14:30:00-07:00",
+  "source": "PXL_20261225_225653609.jpg",
+  "samplers": ["Ziemek", "Gima"],
+  "weather": "Slight Wind, Overcast",
+  "air_temperature": 11.7,
+  "secchi_depth": [3, 3.4],
+  "ocr_notes": ["Page header: weekday smudged/erased before \"Dec 25, 2026\"", "Gunflint 0m temperature: 6.2, faint erased mark in front of the 6", "Gunflint 0m TDS: written 31 with no decimals", "Gunflint 1m TDS: written 31.15; rows below read 33.15", "Gunflint 6m SPC: 51.0 or 51.6, last digit has a hook at the top", "Gunflint 13m temperature: 6.0 or 6.1, last digit overwritten", "Gunflint 13m DO: 9.00, 9 overwritten", "Gunflint 14m pH: 5.98, the 8 is written as two separate loops"],
+  "measurements": [
+    {"depth": 0, "temperature": 6.2, "DO": 8.28, "SPC": 50.6, "TDS": 31, "PH": 5.87},
+    {"depth": 1, "temperature": 6.2, "DO": 8.25, "SPC": 50.6, "TDS": 31.15, "PH": 5.91},
+    {"depth": 2, "temperature": 6.2, "DO": 8.62, "SPC": 50.8, "TDS": 33.15, "PH": 5.91},
+    {"depth": 3, "temperature": 6.1, "DO": 8.9, "SPC": 50.8, "TDS": 33.15, "PH": 5.93},
+    {"depth": 4, "temperature": 6.1, "DO": 9.33, "SPC": 51, "TDS": 33.15, "PH": 5.9},
+    {"depth": 5, "temperature": 6.1, "DO": 9.44, "SPC": 51, "TDS": 33.15, "PH": 5.94},
+    {"depth": 6, "temperature": 6.1, "DO": 9.44, "SPC": 51, "TDS": 33.15, "PH": 5.94},
+    {"depth": 7, "temperature": 6.1, "DO": 9.49, "SPC": 51, "TDS": 33.15, "PH": 5.95},
+    {"depth": 8, "temperature": 6.1, "DO": 9.53, "SPC": 51, "TDS": 33.15, "PH": 5.93},
+    {"depth": 9, "temperature": 6.1, "DO": 9.52, "SPC": 51, "TDS": 33.15, "PH": 5.94},
+    {"depth": 10, "temperature": 6.1, "DO": 9.58, "SPC": 51, "TDS": 33.15, "PH": 5.95},
+    {"depth": 11, "temperature": 6.1, "DO": 9.53, "SPC": 51.1, "TDS": 33.15, "PH": 5.96},
+    {"depth": 12, "temperature": 6.1, "DO": 9.4, "SPC": 51.2, "TDS": 33.15, "PH": 5.98},
+    {"depth": 13, "temperature": 6, "DO": 9, "SPC": 51.7, "TDS": 33.8, "PH": 5.96},
+    {"depth": 14, "temperature": 6, "DO": 8.61, "SPC": 52.1, "TDS": 33.8, "PH": 5.98},
+    {"depth": 15, "temperature": 6, "DO": 8.02, "SPC": 53, "TDS": 34.45, "PH": 5.97},
+    {"depth": 16, "temperature": 5.9, "DO": 6.72, "SPC": 54.4, "TDS": 35.75, "PH": 6}
+  ]
+}

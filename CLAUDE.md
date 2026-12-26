@@ -24,6 +24,7 @@ See `data/README.md` for the layout, record format and how to add a sampling. Ke
 
 ## Dates
 
-- Write `date` as ISO 8601 local Pacific time with its offset: `2025-12-17T14:30:00-08:00` (`-07:00` during daylight time is also fine). Never write a bare `YYYY-MM-DD`; it parses as UTC midnight and lands on the previous day.
+- Write `date` as ISO 8601 local Pacific time with its offset: `2026-12-25T14:30:00-07:00`. Never write a bare `YYYY-MM-DD`; it parses as UTC midnight and lands on the previous day.
+- The offset is `-07:00` all year from 2026-03-08, when BC stopped changing its clocks. Before that it is `-08:00` in winter (first Sunday of November to second Sunday of March) and `-07:00` otherwise. `check-record.js` (in the `add-sampling` skill) warns about a wrong offset. If it asks for `-08:00` on a later date, that computer's Node has old time zone data: keep `-07:00` and update Node.
 - If the sampling time is unknown, use `T12:00:00` and say so in `data_notes`.
 - In app code, group and display dates through the `America/Vancouver` helpers in `src/js/utils.js` (`getDateOnly`, `getYear`, `formatDate`), not `toISOString()` or `getFullYear()`, which use UTC or the viewer's timezone.

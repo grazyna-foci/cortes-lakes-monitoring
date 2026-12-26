@@ -1,6 +1,6 @@
 ---
 name: add-sampling
-description: Transcribe a photo of a Gunflint/Hague Lake field sheet (handwritten water-quality profile) into this repo's data, writing the literal OCR to data/raw/ocr/ and a verified record to data/records/. Use whenever the user shares or points to a field-sheet photo, JPEG or scan, or asks to OCR, add, import, enter or re-transcribe a sampling.
+description: Transcribe a photo of a Gunflint/Hague Lake field sheet (handwritten water-quality profile) into this repo's data, writing the literal OCR to data/raw/ocr/ and a verified record to data/records/. Use whenever the user shares or points to a photo or scan of a field sheet or field-notebook page, says they have new lake monitoring data, or asks to OCR, add, import, enter or re-transcribe a sampling.
 ---
 
 # Add a sampling from a field-sheet photo
@@ -24,8 +24,9 @@ A ring-binder spread, usually one lake per page, typically Gunflint on the left 
 not reliable, though.
 
 - **Header**: date with weekday (e.g. "Tuesday, Aug 19, 2025"; crossed-out corrections are common), then the lake name.
-  The lake name is sometimes missing.
-- **Date/time**: e.g. `9:30AM`, `10:15 AM`, or `13:30 PM` (24-hour with a redundant PM, so 13:30).
+  The lake name is sometimes missing, and the weekday may be missing or rubbed out.
+- **Date/time**: the date is sometimes repeated as DD/MM/YYYY (`25/12/2026`). Times look like `9:30AM`, `2:30pm`, or
+  `13:30 PM` (24-hour with a redundant PM, so 13:30).
 - **Who**: samplers, e.g. "Gina & Carrie". Gina's own "Gina" reads like "Gima".
 - **Weather**: free text. **Secchi**: two readings in metres. **Air Temp**: °C, sometimes squeezed in small.
 - Sometimes UTM coordinates, e.g. `10 N 360043 / E 5548176 N`, boxed or squeezed beside the header.
@@ -45,22 +46,32 @@ If a sheet doesn't match this description, tell the user what differs and offer 
   the original when a cell is still hard to read.
 - For each page, identify the lake from its header. If a page has no lake name, don't assume. Propose the lake implied
   by the other page and the number of depths (Gunflint about 16–17 m, Hague 14–15 m), and have the user confirm.
-- Read the date and check the written weekday: `date -j -f %Y-%m-%d 2025-10-05 +%A`. If the sheet omits the year,
-  check the photo's capture date: `mdls -name kMDItemContentCreationDate <photo>`.
+- Read the date and check it against the written weekday, if there is one:
+  `node -p 'new Date("2025-10-05T12:00Z").toLocaleDateString("en", {weekday: "long", timeZone: "UTC"})'`. If the sheet
+  omits the year, use the photo's capture date, from its EXIF data or a file name like `PXL_20261225_…` (UTC).
 - If `data/raw/ocr/<date>-<lake>.json` or `data/records/<lake>/<date>.json` already exists, stop and ask. The raw file
   is write-once. An existing record is replaced only if the user wants a re-transcription.
 
 ### 2. Read the sheet carefully
 
-The image you see is downscaled. Work from crops of the full-resolution photo in the scratchpad (macOS `sips`):
+The image you see may be downscaled, so check your reading against crops of the full-resolution photo, saved outside
+the repo. With Python and Pillow (`exif_transpose` turns the photo upright):
 
 ```bash
-sips -g pixelWidth -g pixelHeight photo.jpg
-sips -c <height> <width> --cropOffset <y> <x> photo.jpg --out <scratchpad>/gunflint-table.jpg
+python3 -c '
+import sys
+from PIL import Image, ImageOps
+src, out, *box = sys.argv[1:]
+im = ImageOps.exif_transpose(Image.open(src)).convert("RGB")
+print(im.size)
+im.crop([int(n) for n in box] if box else None).save(out)
+' photo.jpg <scratchpad>/gunflint-table.jpg <left> <top> <right> <bottom>
 ```
 
-Crop each page's header, then its table. Split the table into strips of 2–3 columns if digits are small, and zoom
-into any doubtful cell. If the photo is rotated, use `sips -r 90`.
+On a Mac without Pillow: `sips -c <height> <width> --cropOffset <top> <left> photo.jpg --out <crop>`.
+
+Crop each page's header and table, and zoom into any doubtful cell. Split a table into strips only if its digits are
+still too small to read.
 
 - Read the table **column by column**, not row by row. Each column must have exactly as many entries as there are
   depth labels. If a column has one more or one fewer, the rows are misaligned: depth labels often sit half a row
@@ -87,19 +98,19 @@ JSON layout. From here on, never edit the raw file.
 
 Copy the raw file to `data/records/<lake>/<YYYY-MM-DD>.json`, then clean it:
 
-| Field             | Rule                                                                                                                                                                                                                                                                                        |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `lake`            | `"Gunflint"` or `"Hague"`, matching the folder.                                                                                                                                                                                                                                             |
-| `date`            | `YYYY-MM-DDTHH:MM:00` plus the offset in effect that day: `-07:00` during daylight time (second Sunday of March to first Sunday of November), `-08:00` otherwise; `check-record.js` warns if it's wrong. The file name is the Pacific date. If there's no time, see "Missing values" below. |
-| `source`          | `"ocr/<YYYY-MM-DD>-<lake>.json"`.                                                                                                                                                                                                                                                           |
-| `station`         | Always: `"DWG"` for Gunflint, `"DWH"` for Hague.                                                                                                                                                                                                                                            |
-| `samplers`        | One person per entry, `["Gina", "Carrie"]`. Match names against the roster below. Confirm with the user any name not on it before writing it.                                                                                                                                               |
-| `weather`         | As written, spelling fixed, lower case.                                                                                                                                                                                                                                                     |
-| `air_temperature` | Number in °C.                                                                                                                                                                                                                                                                               |
-| `secchi_depth`    | Both readings as numbers, `[4.2, 4.7]`.                                                                                                                                                                                                                                                     |
-| `measurements`    | `{depth, temperature, DO, SPC, TDS, PH}` per row, numbers only, with ditto marks resolved to the value above. `null` for a blank or unreadable cell, never a guess.                                                                                                                         |
-| `data_notes`      | Only when there's something to say: the sheet note, coordinates (`"UTM 10N 360043 E 5548176 N"`), borrowed or assumed values, and any recorded value that differs from what's written (with the reason).                                                                                    |
-| others            | `nitrogen`, `phosphorus` only if the sheet gives them. Drop `sheet_note`, `coordinates` and `ocr_notes`.                                                                                                                                                                                    |
+| Field             | Rule                                                                                                                                                                                                                     |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `lake`            | `"Gunflint"` or `"Hague"`, matching the folder.                                                                                                                                                                          |
+| `date`            | `YYYY-MM-DDTHH:MM:00` plus the Pacific offset that day, from the "Dates" section of `CLAUDE.md` (`-07:00` all year since March 2026). The file name is the Pacific date. If there's no time, see "Missing values" below. |
+| `source`          | `"ocr/<YYYY-MM-DD>-<lake>.json"`.                                                                                                                                                                                        |
+| `station`         | Always: `"DWG"` for Gunflint, `"DWH"` for Hague.                                                                                                                                                                         |
+| `samplers`        | One person per entry, `["Gina", "Carrie"]`. Match names against the roster below. Confirm with the user any name not on it before writing it.                                                                            |
+| `weather`         | As written, spelling fixed, lower case.                                                                                                                                                                                  |
+| `air_temperature` | Number in °C.                                                                                                                                                                                                            |
+| `secchi_depth`    | Both readings as numbers, `[4.2, 4.7]`.                                                                                                                                                                                  |
+| `measurements`    | `{depth, temperature, DO, SPC, TDS, PH}` per row, numbers only, with ditto marks resolved to the value above. `null` for a blank or unreadable cell, never a guess.                                                      |
+| `data_notes`      | Only when there's something to say: the sheet note, coordinates (`"UTM 10N 360043 E 5548176 N"`), borrowed or assumed values, and any recorded value that differs from what's written (with the reason).                 |
+| others            | `nitrogen`, `phosphorus` only if the sheet gives them. Drop `sheet_note`, `coordinates` and `ocr_notes`.                                                                                                                 |
 
 Units are implicit. If DO looks like % saturation (values around 80–130) instead of mg/L, ask; don't convert.
 
@@ -116,7 +127,7 @@ node .claude/skills/add-sampling/scripts/check-record.js --format data/records/<
 This rewrites the files in the house layout and reports:
 
 - **ERROR**: the merge or `validate-data` would reject the record.
-- **WARN**: readings to re-examine. The checks are a wrong time zone offset, out-of-hours time, a station mismatch,
+- **WARN**: things to re-examine. The checks are a wrong time zone offset, out-of-hours time, a station mismatch,
   combined sampler names, depth gaps or depths too deep for the lake, TDS not ≈ 0.65 × SPC or not a multiple of 0.65,
   DO > 20, and a single depth out of line with its neighbours.
 - **Context**: the lake's previous sampling and the other lake's same-day sampling.
@@ -124,14 +135,15 @@ This rewrites the files in the house layout and reports:
 For every warning, zoom into that cell again. Many warnings are real misreads. Others are real lake behaviour (see
 "What's normal" below) or the sampler's own slip, and those stay as written.
 
-Then ask the user **once**, with every open question together:
+Then ask the user **once**, with every open question together. Finish the record with your best readings first, so
+that the user can answer later without holding up the rest:
 
 - Each doubtful cell with your reading, the alternatives and why it's doubtful (overwritten, a warning, an ambiguous
-  digit). Use AskUserQuestion when there are 4 or fewer with clear options. Otherwise list them in a table and ask the
-  user to reply.
+  digit). List them in a table, or use a multiple-choice question tool if you have one and there are 4 or fewer.
 - Any unlabeled lake, unknown sampler name, or missing time or weather not yet settled.
 
-Apply the answers to the record only, then re-run the check.
+Apply the answers to the record only, note in `data_notes` which doubtful cells the user confirmed, then re-run the
+check.
 
 ### 6. Validate and report
 
@@ -144,7 +156,13 @@ Run `npm run validate-data`. Don't add issues to `scripts/known-data-issues.json
   against the photo.
 - Warnings that remain, and why they were kept.
 
-Stop there. Don't commit, open a PR or start the app unless asked.
+What happens next depends on where you're running:
+
+- **On the user's own computer**: stop there. Commit, open a PR or start the app only if asked.
+- **In a cloud session**: the files are lost when it ends, so commit them on a branch and open a PR, listing any cells
+  still in doubt.
+
+Merging to `main` publishes the site, so merge only when the user says to.
 
 ## Reference
 

@@ -29,7 +29,7 @@ To correct an existing sampling, edit its file in `records/` directly.
 Each record file holds one JSON object:
 
 - `lake`: `"Gunflint"` or `"Hague"`, matching the folder name.
-- `date`: local Pacific time with its offset, e.g. `2025-12-17T14:30:00-08:00`. Never a bare `YYYY-MM-DD`, which parses
+- `date`: local Pacific time with its offset, e.g. `2026-12-25T14:30:00-07:00`. Never a bare `YYYY-MM-DD`, which parses
   as UTC midnight and lands on the previous day. If the time is unknown, use `T12:00:00` and say so in `data_notes`.
 - `source`: where the record came from (a path under `raw/`, or a note). Not passed to the app.
 - `measurements`: one `{depth, temperature, DO, SPC, TDS, PH}` object per depth.

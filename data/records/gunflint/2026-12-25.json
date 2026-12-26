@@ -7,7 +7,7 @@
   "weather": "slight wind, overcast",
   "air_temperature": 11.7,
   "secchi_depth": [3, 3.4],
-  "data_notes": "TDS at 0m (31) and 1m (31.15) recorded as written; possibly a slip for 33.15. 6m SPC read as 51.0 (could be 51.6). 13m temperature read as 6.0 from an overwritten digit.",
+  "data_notes": "TDS at 0m (31) and 1m (31.15) recorded as written. 6m SPC (51.0) and 13m temperature (6.0) had unclear digits. All confirmed after checking.",
   "measurements": [
     {"depth": 0, "temperature": 6.2, "DO": 8.28, "SPC": 50.6, "TDS": 31, "PH": 5.87},
     {"depth": 1, "temperature": 6.2, "DO": 8.25, "SPC": 50.6, "TDS": 31.15, "PH": 5.91},

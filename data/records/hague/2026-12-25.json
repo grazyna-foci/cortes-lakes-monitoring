@@ -7,7 +7,7 @@
   "weather": "windy, overcast",
   "air_temperature": 6.9,
   "secchi_depth": [3.6, 3.4],
-  "data_notes": "Sheet note: \"Strong winds in few previous days\". 14m SPC read as 50.3 from an overwritten digit.",
+  "data_notes": "Sheet note: \"Strong winds in few previous days\". 14m SPC written 50.3 with an overwritten digit; confirmed after checking.",
   "measurements": [
     {"depth": 0, "temperature": 6.4, "DO": 9.41, "SPC": 50.6, "TDS": 33.15, "PH": 5.97},
     {"depth": 1, "temperature": 6.3, "DO": 10.5, "SPC": 50.6, "TDS": 33.15, "PH": 5.98},

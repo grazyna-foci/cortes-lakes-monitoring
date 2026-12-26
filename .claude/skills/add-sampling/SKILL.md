@@ -1,6 +1,6 @@
 ---
 name: add-sampling
-description: Transcribe a photo of a Gunflint/Hague Lake field sheet (handwritten water-quality profile) into this repo's data, writing the literal OCR to data/raw/ocr/ and a verified record to data/records/. Use whenever the user shares or points to a photo or scan of a field sheet or field-notebook page, says they have new lake monitoring data, or asks to OCR, add, import, enter or re-transcribe a sampling.
+description: Transcribe a photo of a Gunflint/Hague Lake field sheet (handwritten water-quality profile) into this repo's data, writing the literal OCR to data/raw/ocr/ and a verified record to data/records/, then update the Excel workbook of all samplings and publish to the website. Use whenever the user shares or points to a photo or scan of a field sheet or field-notebook page, says they have new lake monitoring data, or asks to OCR, add, import, enter or re-transcribe a sampling.
 ---
 
 # Add a sampling from a field-sheet photo
@@ -9,6 +9,8 @@ Turns one field-sheet photo into, for each lake on it:
 
 1. `data/raw/ocr/<YYYY-MM-DD>-<lake>.json` (lake in lower case, as in the records folder): what the sheet says, as first read. Write once, never edit.
 2. `data/records/<lake>/<YYYY-MM-DD>.json`: the cleaned, verified record the app uses.
+
+It then rebuilds the Excel workbook of all samplings and publishes the records to the website.
 
 This follows "Adding a sampling" in `data/README.md`; read it and the "Dates" section of `CLAUDE.md` first. The repo
 doesn't keep photos, so the raw file is the earliest copy that survives. Tell the user to keep the photo until the
@@ -156,13 +158,40 @@ Run `npm run validate-data`. Don't add issues to `scripts/known-data-issues.json
   against the photo.
 - Warnings that remain, and why they were kept.
 
-What happens next depends on where you're running:
+### 7. Update the Excel workbook
 
-- **On the user's own computer**: stop there. Commit, open a PR or start the app only if asked.
-- **In a cloud session**: the files are lost when it ends, so commit them on a branch and open a PR, listing any cells
-  still in doubt.
+The workbook holds every sampling and is rebuilt from `data/records/`, so do this after the records are final. It isn't
+kept in the repo. In a Claude project it is in `/mnt/project-files/lake-data/`; elsewhere, ask the user where theirs is.
 
-Merging to `main` publishes the site, so merge only when the user says to.
+```bash
+python3 .claude/skills/add-sampling/scripts/build-workbook.py \
+  "<folder>/Cortes lakes monitoring data to <YYYY-MM-DD>.xlsx" \
+  --compare "<latest existing workbook>" \
+  --unclear "Hague 14 SPC: 50.3, last digit overwritten"
+```
+
+- It needs `openpyxl` (`pip install openpyxl`).
+- Use the newest sampling's date in the file name, and leave the older workbooks where they are. To correct a workbook
+  you made for the same sampling, build it again with `--overwrite`.
+- `--compare` lists what the old workbook has that the records don't, such as cells the user edited by hand. The new
+  workbook leaves those out, so if it lists any, ask the user whether to add them to the records before you replace or
+  hand over anything. Records corrected on purpose since the last workbook also show up here.
+- Repeat `--unclear` for each doubtful cell, and say in its text whether the user has confirmed it.
+- Give the user the new workbook.
+
+### 8. Publish
+
+Merging to `main` publishes the site. The user has approved publishing new samplings without being asked each time, as
+long as they have checked the unclear readings first:
+
+1. Commit the raw files and records on a branch and open a PR.
+2. If any question from step 5 is still open, wait for the user's answer. Then update the record, the workbook and
+   the PR.
+3. Once nothing is open and CI passes, merge the PR, check that the "gh-pages" workflow run succeeds, and tell the user
+   it's published.
+
+If there was nothing to ask, go straight on to merging. This approval covers new samplings only. Ask before publishing
+changes to existing records or to the site itself.
 
 ## Reference
 
